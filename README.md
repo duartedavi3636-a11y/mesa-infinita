@@ -14,3 +14,10 @@ Banco SQLite (`data.db`), tempo real por SSE.
 O que não está carregado é sinalizado na própria ficha, nunca inventado. Para adicionar um sistema: novo objeto em `systems.json` e uma função em `rules.js`.
 
 Testes: `python3 test_api.py` (back-end) e `python3 test_rules.py` (regras; precisa de `pip install dukpy`).
+
+## Atualização 2 — temas, proteção, habilidades e dados 2D
+- `static/themes.css`: identidade visual de cada sistema (troca ao entrar num sistema, ficha ou campanha).
+- Proteção no servidor (`server.py`): ficha travada ignora alterações diretas em nome, atributos, recursos, classe/NEX e habilidades conhecidas; PV/SAN/PE/PM são recalculados pelo servidor; recursos mudam por `/resource` (dano, cura, sanidade) com histórico em `char_log`; mestre administra fichas da campanha.
+- `static/library.json` (gerado por `build_library.py`): habilidades com custo, alcance, duração, dados e testes. Uso pelo servidor em `/characters/<id>/use`.
+- `static/dice.js`: dados 2D em SVG (d2, d4, d6, d8, d10, d12, d20, d100), lançamento com quiques; página `#/roll` (até 100 dados).
+- Testes: `test_api.py`, `test_rules.py`, `test_protect.py`, `test_parity.py` (precisam de `pip install dukpy`).
