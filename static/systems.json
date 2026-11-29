@@ -1,42 +1,1162 @@
 [
-{"id":"cthulhu","name":"Call of Cthulhu","tagline":"Horror cósmico nos anos 1920","icon":"🐙","color":"#2f8f6b","grad":"linear-gradient(135deg,#0b2a22,#1d5a46 60%,#05140f)","rule":"d100",
- "description":"Investigadores comuns contra o incompreensível. Rolagens d100 com níveis de sucesso (normal, difícil, extremo).",
- "attributes":["Força","Constituição","Poder","Destreza","Aparência","Inteligência","Tamanho","Educação"],
- "attrDefault":50,
- "skills":[["Biblioteconomia",20],["Ocultismo",5],["Psicologia",10],["Furtividade",20],["Armas de Fogo",20],["Primeiros Socorros",30],["Mitos de Cthulhu",0],["Escutar",20],["Procurar",25],["Persuasão",10]],
- "resources":[["Pontos de Vida",10,10,"#d9534f"],["Sanidade",50,99,"#8e5bd6"],["Pontos de Magia",10,10,"#3b8de0"],["Sorte",50,99,"#e0b13b"]],
- "info":["Ocupação","Idade","Residência","Local de nascimento"],
- "labels":{"abilities":"Magias e Tomos","items":"Equipamento","skills":"Perícias","attributes":"Características"}},
-{"id":"dnd5e","name":"Dungeons & Dragons 5ª Edição","tagline":"Fantasia heroica clássica","icon":"🐉","color":"#c0392b","grad":"linear-gradient(135deg,#3a0d0d,#9b2c1f 60%,#1a0505)","rule":"d20mod",
- "description":"d20 + modificador de atributo. Modificadores calculados automaticamente a partir do valor.",
- "attributes":["Força","Destreza","Constituição","Inteligência","Sabedoria","Carisma"],
- "attrDefault":10,
- "skills":[["Acrobacia",0,"Destreza"],["Atletismo",0,"Força"],["Arcanismo",0,"Inteligência"],["Furtividade",0,"Destreza"],["História",0,"Inteligência"],["Intimidação",0,"Carisma"],["Percepção",0,"Sabedoria"],["Persuasão",0,"Carisma"],["Medicina",0,"Sabedoria"],["Sobrevivência",0,"Sabedoria"]],
- "resources":[["Pontos de Vida",10,10,"#d9534f"],["Mana (espaços de magia)",2,2,"#3b8de0"],["Inspiração",0,1,"#e0b13b"]],
- "info":["Classe","Raça","Nível","Antecedente","Alinhamento"],
- "labels":{"abilities":"Habilidades e Magias","items":"Equipamento","skills":"Perícias","attributes":"Atributos"}},
-{"id":"ordem","name":"Ordem Paranormal RPG","tagline":"Investigação e o Outro Lado","icon":"👁️","color":"#8e44ad","grad":"linear-gradient(135deg,#1b0b2b,#5b2a86 60%,#0b0512)","rule":"ordem",
- "description":"Rola-se uma quantidade de d20 igual ao atributo e fica-se com o maior. Atributo 0 = 2d20, fica o menor.",
- "attributes":["Agilidade","Força","Intelecto","Presença","Vigor"],
- "attrDefault":1,
- "skills":[["Atletismo",0,"Força"],["Furtividade",0,"Agilidade"],["Investigação",0,"Intelecto"],["Ocultismo",0,"Intelecto"],["Percepção",0,"Presença"],["Vontade",0,"Presença"],["Luta",0,"Força"],["Pontaria",0,"Agilidade"],["Medicina",0,"Intelecto"],["Fortitude",0,"Vigor"]],
- "resources":[["Pontos de Vida",12,12,"#d9534f"],["Sanidade",12,12,"#8e5bd6"],["Pontos de Esforço",4,4,"#3b8de0"]],
- "info":["Classe","Origem","Trilha","NEX","Patente"],
- "labels":{"abilities":"Poderes e Rituais","items":"Inventário","skills":"Perícias","attributes":"Atributos"}},
-{"id":"t20","name":"Tormenta 20","tagline":"Fantasia épica em Arton","icon":"⚔️","color":"#d4a017","grad":"linear-gradient(135deg,#3a2a05,#a67c10 60%,#1a1202)","rule":"d20flat",
- "description":"d20 + bônus. Atributos são modificadores diretos. Perícias com treino e bônus personalizados.",
- "attributes":["Força","Destreza","Constituição","Inteligência","Sabedoria","Carisma"],
- "attrDefault":0,
- "skills":[["Acrobacia",0,"Destreza"],["Atletismo",0,"Força"],["Luta",0,"Força"],["Pontaria",0,"Destreza"],["Misticismo",0,"Inteligência"],["Percepção",0,"Sabedoria"],["Diplomacia",0,"Carisma"],["Fortitude",0,"Constituição"],["Reflexos",0,"Destreza"],["Vontade",0,"Sabedoria"]],
- "resources":[["Pontos de Vida",15,15,"#d9534f"],["Pontos de Mana",3,3,"#3b8de0"]],
- "info":["Classe","Raça","Nível","Divindade","Origem"],
- "labels":{"abilities":"Poderes e Magias","items":"Equipamento","skills":"Perícias","attributes":"Atributos"}},
-{"id":"kob","name":"Kids on Bikes","tagline":"Aventura juvenil anos 80","icon":"🚲","color":"#e67e22","grad":"linear-gradient(135deg,#2b1a05,#d2691e 60%,#1a0d02)","rule":"kob",
- "description":"Cada atributo é um dado (d4 a d20). Role o dado do atributo; no valor máximo ele explode e soma outra rolagem.",
- "attributes":["Luta","Cérebro","Fuga","Coragem","Flerte","Força"],
- "attrDefault":6,
- "skills":[["Bicicleta",6,"Fuga"],["Esconder-se",4,"Fuga"],["Consertar coisas",6,"Cérebro"],["Escalar",6,"Força"]],
- "resources":[["Adversidade (Fichas)",0,5,"#e0b13b"],["Estresse",0,5,"#d9534f"]],
- "info":["Arquétipo","Idade","Ponto forte","Ponto fraco","Motivação"],
- "labels":{"abilities":"Traços e Poderes","items":"Itens","skills":"Perícias","attributes":"Atributos (valor = lados do dado)"}}
+  {
+    "id": "cthulhu",
+    "name": "Call of Cthulhu",
+    "tagline": "Horror cósmico nos anos 1920",
+    "icon": "🐙",
+    "color": "#2f8f6b",
+    "grad": "linear-gradient(135deg,#0b2a22,#1d5a46 60%,#05140f)",
+    "rule": "d100",
+    "description": "Investigadores comuns contra o incompreensível. Rolagens d100 com níveis de sucesso (normal, difícil, extremo).",
+    "attributes": [
+      "Força",
+      "Constituição",
+      "Poder",
+      "Destreza",
+      "Aparência",
+      "Inteligência",
+      "Tamanho",
+      "Educação"
+    ],
+    "attrDefault": 50,
+    "skills": [
+      [
+        "Biblioteconomia",
+        20
+      ],
+      [
+        "Ocultismo",
+        5
+      ],
+      [
+        "Psicologia",
+        10
+      ],
+      [
+        "Furtividade",
+        20
+      ],
+      [
+        "Armas de Fogo",
+        20
+      ],
+      [
+        "Primeiros Socorros",
+        30
+      ],
+      [
+        "Mitos de Cthulhu",
+        0
+      ],
+      [
+        "Escutar",
+        20
+      ],
+      [
+        "Procurar",
+        25
+      ],
+      [
+        "Persuasão",
+        10
+      ]
+    ],
+    "resources": [
+      [
+        "Pontos de Vida",
+        10,
+        10,
+        "#d9534f"
+      ],
+      [
+        "Sanidade",
+        50,
+        99,
+        "#8e5bd6"
+      ],
+      [
+        "Pontos de Magia",
+        10,
+        10,
+        "#3b8de0"
+      ],
+      [
+        "Sorte",
+        50,
+        99,
+        "#e0b13b"
+      ]
+    ],
+    "info": [
+      "Ocupação",
+      "Idade",
+      "Residência",
+      "Local de nascimento"
+    ],
+    "labels": {
+      "abilities": "Magias e Tomos",
+      "items": "Equipamento",
+      "skills": "Perícias",
+      "attributes": "Características"
+    },
+    "ruleset": "7ª edição — Quick-Start",
+    "creation": {
+      "kind": "cthulhu",
+      "version": "7ª edição — Quick-Start",
+      "note": "PV = piso((CON+TAM)/10), SAN inicial = POD, PM = piso(POD/5). Ocupação, perícias derivadas, sorte e fórmulas que exigem percentis não são inferidas."
+    }
+  },
+  {
+    "id": "dnd5e",
+    "name": "Dungeons & Dragons 5ª Edição",
+    "tagline": "Fantasia heroica clássica",
+    "icon": "🐉",
+    "color": "#c0392b",
+    "grad": "linear-gradient(135deg,#3a0d0d,#9b2c1f 60%,#1a0505)",
+    "rule": "d20mod",
+    "description": "d20 + modificador de atributo. Modificadores calculados automaticamente a partir do valor.",
+    "attributes": [
+      "Força",
+      "Destreza",
+      "Constituição",
+      "Inteligência",
+      "Sabedoria",
+      "Carisma"
+    ],
+    "attrDefault": 10,
+    "skills": [
+      [
+        "Acrobacia",
+        0,
+        "Destreza"
+      ],
+      [
+        "Atletismo",
+        0,
+        "Força"
+      ],
+      [
+        "Arcanismo",
+        0,
+        "Inteligência"
+      ],
+      [
+        "Furtividade",
+        0,
+        "Destreza"
+      ],
+      [
+        "História",
+        0,
+        "Inteligência"
+      ],
+      [
+        "Intimidação",
+        0,
+        "Carisma"
+      ],
+      [
+        "Percepção",
+        0,
+        "Sabedoria"
+      ],
+      [
+        "Persuasão",
+        0,
+        "Carisma"
+      ],
+      [
+        "Medicina",
+        0,
+        "Sabedoria"
+      ],
+      [
+        "Sobrevivência",
+        0,
+        "Sabedoria"
+      ]
+    ],
+    "resources": [
+      [
+        "Pontos de Vida",
+        10,
+        10,
+        "#d9534f"
+      ],
+      [
+        "Mana (espaços de magia)",
+        2,
+        2,
+        "#3b8de0"
+      ],
+      [
+        "Inspiração",
+        0,
+        1,
+        "#e0b13b"
+      ]
+    ],
+    "info": [
+      "Classe",
+      "Raça",
+      "Nível",
+      "Antecedente",
+      "Alinhamento"
+    ],
+    "labels": {
+      "abilities": "Habilidades e Magias",
+      "items": "Equipamento",
+      "skills": "Perícias",
+      "attributes": "Atributos"
+    },
+    "ruleset": "SRD 5.1 (2014)",
+    "creation": {
+      "kind": "dnd",
+      "version": "SRD 5.1 (2014)",
+      "classes": {
+        "Bárbaro": 12,
+        "Bardo": 8,
+        "Clérigo": 8,
+        "Druida": 8,
+        "Guerreiro": 10,
+        "Ladino": 8,
+        "Mago": 6,
+        "Monge": 8,
+        "Paladino": 10,
+        "Patrulheiro": 10,
+        "Feiticeiro": 6,
+        "Bruxo": 8
+      },
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "note": "PV e bônus de proficiência automáticos pelo SRD. CA depende de armadura/escudo; magias e benefícios de classe não estão automatizados."
+    }
+  },
+  {
+    "id": "ordem",
+    "name": "Ordem Paranormal RPG",
+    "tagline": "Investigação e o Outro Lado",
+    "icon": "👁️",
+    "color": "#8e44ad",
+    "grad": "linear-gradient(135deg,#1b0b2b,#5b2a86 60%,#0b0512)",
+    "rule": "ordem",
+    "description": "Rola-se uma quantidade de d20 igual ao atributo e fica-se com o maior. Atributo 0 = 2d20, fica o menor.",
+    "attributes": [
+      "Agilidade",
+      "Força",
+      "Intelecto",
+      "Presença",
+      "Vigor"
+    ],
+    "attrDefault": 0,
+    "skills": [
+      [
+        "Acrobacia",
+        0,
+        "Agilidade"
+      ],
+      [
+        "Adestramento",
+        0,
+        "Presença"
+      ],
+      [
+        "Artes",
+        0,
+        "Presença"
+      ],
+      [
+        "Atletismo",
+        0,
+        "Força"
+      ],
+      [
+        "Atualidades",
+        0,
+        "Intelecto"
+      ],
+      [
+        "Ciências",
+        0,
+        "Intelecto"
+      ],
+      [
+        "Crime",
+        0,
+        "Agilidade"
+      ],
+      [
+        "Diplomacia",
+        0,
+        "Presença"
+      ],
+      [
+        "Enganação",
+        0,
+        "Presença"
+      ],
+      [
+        "Fortitude",
+        0,
+        "Vigor"
+      ],
+      [
+        "Furtividade",
+        0,
+        "Agilidade"
+      ],
+      [
+        "Iniciativa",
+        0,
+        "Agilidade"
+      ],
+      [
+        "Intimidação",
+        0,
+        "Presença"
+      ],
+      [
+        "Intuição",
+        0,
+        "Presença"
+      ],
+      [
+        "Investigação",
+        0,
+        "Intelecto"
+      ],
+      [
+        "Luta",
+        0,
+        "Força"
+      ],
+      [
+        "Medicina",
+        0,
+        "Intelecto"
+      ],
+      [
+        "Ocultismo",
+        0,
+        "Intelecto"
+      ],
+      [
+        "Percepção",
+        0,
+        "Presença"
+      ],
+      [
+        "Pilotagem",
+        0,
+        "Agilidade"
+      ],
+      [
+        "Pontaria",
+        0,
+        "Agilidade"
+      ],
+      [
+        "Profissão",
+        0,
+        "Intelecto"
+      ],
+      [
+        "Reflexos",
+        0,
+        "Agilidade"
+      ],
+      [
+        "Religião",
+        0,
+        "Presença"
+      ],
+      [
+        "Sobrevivência",
+        0,
+        "Intelecto"
+      ],
+      [
+        "Tática",
+        0,
+        "Intelecto"
+      ],
+      [
+        "Tecnologia",
+        0,
+        "Intelecto"
+      ],
+      [
+        "Vontade",
+        0,
+        "Presença"
+      ]
+    ],
+    "resources": [
+      [
+        "Pontos de Vida",
+        20,
+        20,
+        "#d9534f"
+      ],
+      [
+        "Sanidade",
+        12,
+        12,
+        "#8e5bd6"
+      ],
+      [
+        "Pontos de Esforço",
+        2,
+        2,
+        "#3b8de0"
+      ]
+    ],
+    "info": [
+      "Classe",
+      "Origem",
+      "Trilha",
+      "NEX",
+      "Patente"
+    ],
+    "labels": {
+      "abilities": "Poderes e Rituais",
+      "items": "Inventário",
+      "skills": "Perícias",
+      "attributes": "Atributos"
+    },
+    "ruleset": "Livro de Regras (1ª edição)",
+    "creation": {
+      "kind": "ordem",
+      "version": "Livro de Regras (1ª edição)",
+      "attrsMin": -1,
+      "attrsMax": 3,
+      "attrsBudget": 4,
+      "classes": {
+        "Combatente": {
+          "hp": [
+            20,
+            4
+          ],
+          "pe": [
+            2,
+            2
+          ],
+          "san": [
+            12,
+            3
+          ],
+          "tracks": [
+            "Aniquilador",
+            "Comandante de Campo",
+            "Guerreiro",
+            "Operações Especiais",
+            "Tropa de Choque"
+          ],
+          "baseSkills": [
+            "Luta ou Pontaria",
+            "Fortitude ou Reflexos"
+          ]
+        },
+        "Especialista": {
+          "hp": [
+            16,
+            3
+          ],
+          "pe": [
+            3,
+            3
+          ],
+          "san": [
+            16,
+            4
+          ],
+          "tracks": [
+            "Atirador de Elite",
+            "Infiltrador",
+            "Médico de Campo",
+            "Negociador",
+            "Técnico"
+          ],
+          "baseSkills": []
+        },
+        "Ocultista": {
+          "hp": [
+            12,
+            2
+          ],
+          "pe": [
+            4,
+            4
+          ],
+          "san": [
+            20,
+            5
+          ],
+          "tracks": [
+            "Conduíte",
+            "Flagelador",
+            "Graduado",
+            "Intuitivo",
+            "Lâmina Paranormal"
+          ],
+          "baseSkills": [
+            "Ocultismo",
+            "Vontade"
+          ]
+        }
+      },
+      "origins": [
+        [
+          "Acadêmico",
+          [
+            "Ciências",
+            "Investigação"
+          ],
+          "Saber é Poder"
+        ],
+        [
+          "Agente de Saúde",
+          [
+            "Intuição",
+            "Medicina"
+          ],
+          "Técnica Medicinal"
+        ],
+        [
+          "Amnésico",
+          [],
+          "Vislumbres do Passado"
+        ],
+        [
+          "Artista",
+          [
+            "Artes",
+            "Enganação"
+          ],
+          "Magnum Opus"
+        ],
+        [
+          "Atleta",
+          [
+            "Acrobacia",
+            "Atletismo"
+          ],
+          "110%"
+        ],
+        [
+          "Chef",
+          [
+            "Fortitude",
+            "Profissão"
+          ],
+          "Ingrediente Secreto"
+        ],
+        [
+          "Criminoso",
+          [
+            "Crime",
+            "Furtividade"
+          ],
+          "O Crime Compensa"
+        ],
+        [
+          "Cultista Arrependido",
+          [
+            "Ocultismo",
+            "Religião"
+          ],
+          "Traços do Outro Lado"
+        ],
+        [
+          "Desgarrado",
+          [
+            "Fortitude",
+            "Sobrevivência"
+          ],
+          "Calejado"
+        ],
+        [
+          "Engenheiro",
+          [
+            "Profissão",
+            "Tecnologia"
+          ],
+          "Ferramentas Favoritas"
+        ],
+        [
+          "Executivo",
+          [
+            "Diplomacia",
+            "Profissão"
+          ],
+          "Processo Otimizado"
+        ],
+        [
+          "Investigador",
+          [
+            "Investigação",
+            "Percepção"
+          ],
+          "Faro para Pistas"
+        ],
+        [
+          "Lutador",
+          [
+            "Luta",
+            "Reflexos"
+          ],
+          "Mão Pesada"
+        ],
+        [
+          "Magnata",
+          [
+            "Diplomacia",
+            "Pilotagem"
+          ],
+          "Patrocinador da Ordem"
+        ],
+        [
+          "Mercenário",
+          [
+            "Iniciativa",
+            "Intimidação"
+          ],
+          "Posição de Combate"
+        ],
+        [
+          "Militar",
+          [
+            "Pontaria",
+            "Tática"
+          ],
+          "Para Bellum"
+        ],
+        [
+          "Operário",
+          [
+            "Fortitude",
+            "Profissão"
+          ],
+          "Ferramenta de Trabalho"
+        ],
+        [
+          "Policial",
+          [
+            "Percepção",
+            "Pontaria"
+          ],
+          "Patrulha"
+        ],
+        [
+          "Religioso",
+          [
+            "Religião",
+            "Vontade"
+          ],
+          "Acalentar"
+        ],
+        [
+          "Servidor Público",
+          [
+            "Intuição",
+            "Vontade"
+          ],
+          "Espírito Cívico"
+        ],
+        [
+          "Teórico da Conspiração",
+          [
+            "Investigação",
+            "Ocultismo"
+          ],
+          "Eu Já Sabia"
+        ],
+        [
+          "T.I.",
+          [
+            "Investigação",
+            "Tecnologia"
+          ],
+          "Motor de Busca"
+        ],
+        [
+          "Trabalhador Rural",
+          [
+            "Adestramento",
+            "Sobrevivência"
+          ],
+          "Desbravador"
+        ],
+        [
+          "Trambiqueiro",
+          [
+            "Crime",
+            "Enganação"
+          ],
+          "Impostor"
+        ],
+        [
+          "Universitário",
+          [
+            "Atualidades",
+            "Investigação"
+          ],
+          "Dedicação"
+        ],
+        [
+          "Vítima",
+          [
+            "Reflexos",
+            "Vontade"
+          ],
+          "Cicatrizes Psicológicas"
+        ]
+      ],
+      "skills": [
+        [
+          "Acrobacia",
+          "Agilidade"
+        ],
+        [
+          "Adestramento",
+          "Presença"
+        ],
+        [
+          "Artes",
+          "Presença"
+        ],
+        [
+          "Atletismo",
+          "Força"
+        ],
+        [
+          "Atualidades",
+          "Intelecto"
+        ],
+        [
+          "Ciências",
+          "Intelecto"
+        ],
+        [
+          "Crime",
+          "Agilidade"
+        ],
+        [
+          "Diplomacia",
+          "Presença"
+        ],
+        [
+          "Enganação",
+          "Presença"
+        ],
+        [
+          "Fortitude",
+          "Vigor"
+        ],
+        [
+          "Furtividade",
+          "Agilidade"
+        ],
+        [
+          "Iniciativa",
+          "Agilidade"
+        ],
+        [
+          "Intimidação",
+          "Presença"
+        ],
+        [
+          "Intuição",
+          "Presença"
+        ],
+        [
+          "Investigação",
+          "Intelecto"
+        ],
+        [
+          "Luta",
+          "Força"
+        ],
+        [
+          "Medicina",
+          "Intelecto"
+        ],
+        [
+          "Ocultismo",
+          "Intelecto"
+        ],
+        [
+          "Percepção",
+          "Presença"
+        ],
+        [
+          "Pilotagem",
+          "Agilidade"
+        ],
+        [
+          "Pontaria",
+          "Agilidade"
+        ],
+        [
+          "Profissão",
+          "Intelecto"
+        ],
+        [
+          "Reflexos",
+          "Agilidade"
+        ],
+        [
+          "Religião",
+          "Presença"
+        ],
+        [
+          "Sobrevivência",
+          "Intelecto"
+        ],
+        [
+          "Tática",
+          "Intelecto"
+        ],
+        [
+          "Tecnologia",
+          "Intelecto"
+        ],
+        [
+          "Vontade",
+          "Presença"
+        ]
+      ],
+      "nex": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        85,
+        90,
+        95,
+        99
+      ],
+      "note": "PV/PE/SAN/Defesa e perícias de classe/origem são automáticos. Efeitos completos de poderes e trilhas não estão incluídos; consulte o livro. Progressão adicional automática (poderes/treinamento) não implementada."
+    }
+  },
+  {
+    "id": "t20",
+    "name": "Tormenta 20",
+    "tagline": "Fantasia épica em Arton",
+    "icon": "⚔️",
+    "color": "#d4a017",
+    "grad": "linear-gradient(135deg,#3a2a05,#a67c10 60%,#1a1202)",
+    "rule": "d20flat",
+    "description": "d20 + bônus. Atributos são modificadores diretos. Perícias com treino e bônus personalizados.",
+    "attributes": [
+      "Força",
+      "Destreza",
+      "Constituição",
+      "Inteligência",
+      "Sabedoria",
+      "Carisma"
+    ],
+    "attrDefault": 0,
+    "skills": [
+      [
+        "Acrobacia",
+        0,
+        "Destreza"
+      ],
+      [
+        "Atletismo",
+        0,
+        "Força"
+      ],
+      [
+        "Luta",
+        0,
+        "Força"
+      ],
+      [
+        "Pontaria",
+        0,
+        "Destreza"
+      ],
+      [
+        "Misticismo",
+        0,
+        "Inteligência"
+      ],
+      [
+        "Percepção",
+        0,
+        "Sabedoria"
+      ],
+      [
+        "Diplomacia",
+        0,
+        "Carisma"
+      ],
+      [
+        "Fortitude",
+        0,
+        "Constituição"
+      ],
+      [
+        "Reflexos",
+        0,
+        "Destreza"
+      ],
+      [
+        "Vontade",
+        0,
+        "Sabedoria"
+      ]
+    ],
+    "resources": [
+      [
+        "Pontos de Vida",
+        15,
+        15,
+        "#d9534f"
+      ],
+      [
+        "Pontos de Mana",
+        3,
+        3,
+        "#3b8de0"
+      ]
+    ],
+    "info": [
+      "Classe",
+      "Raça",
+      "Nível",
+      "Divindade",
+      "Origem"
+    ],
+    "labels": {
+      "abilities": "Poderes e Magias",
+      "items": "Equipamento",
+      "skills": "Perícias",
+      "attributes": "Atributos"
+    },
+    "ruleset": "Jogo do Ano (cálculos não ativados)",
+    "creation": {
+      "kind": "t20",
+      "version": "Jogo do Ano",
+      "classes": {
+        "Arcanista": [
+          8,
+          2,
+          6
+        ],
+        "Bárbaro": [
+          24,
+          6,
+          3
+        ],
+        "Bardo": [
+          12,
+          3,
+          4
+        ],
+        "Bucaneiro": [
+          16,
+          4,
+          3
+        ],
+        "Caçador": [
+          16,
+          4,
+          4
+        ],
+        "Cavaleiro": [
+          20,
+          5,
+          3
+        ],
+        "Clérigo": [
+          16,
+          4,
+          5
+        ],
+        "Druida": [
+          16,
+          4,
+          4
+        ],
+        "Guerreiro": [
+          20,
+          5,
+          3
+        ],
+        "Inventor": [
+          12,
+          3,
+          4
+        ],
+        "Ladino": [
+          12,
+          3,
+          4
+        ],
+        "Lutador": [
+          20,
+          5,
+          3
+        ],
+        "Nobre": [
+          16,
+          4,
+          4
+        ],
+        "Paladino": [
+          20,
+          5,
+          3
+        ]
+      },
+      "classSkills": {
+        "Arcanista": "Misticismo e Vontade, mais 1",
+        "Bárbaro": "Fortitude e Luta, mais 4",
+        "Bardo": "Atuação e Reflexos, mais 6",
+        "Bucaneiro": "Luta ou Pontaria e Reflexos, mais 4",
+        "Caçador": "Luta ou Pontaria e Sobrevivência, mais 6",
+        "Cavaleiro": "Fortitude e Luta, mais 2",
+        "Clérigo": "Religião e Vontade, mais 2",
+        "Druida": "Sobrevivência e Vontade, mais 4",
+        "Guerreiro": "Luta ou Pontaria e Fortitude, mais 2",
+        "Inventor": "Ofício e Vontade, mais 4",
+        "Ladino": "Ladinagem e Reflexos, mais 8",
+        "Lutador": "Fortitude e Luta, mais 4",
+        "Nobre": "Diplomacia ou Intimidação e Vontade, mais 4",
+        "Paladino": "Luta e Vontade, mais 2"
+      },
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "note": "PV = PV iniciais + CON + (nível−1)·(PV/nível + CON); PM = PM/nível × nível. Raças, origens e poderes não estão carregados — preencha à mão. O PM de classes conjuradoras pode somar o atributo-chave: ajuste manualmente se a sua mesa usar."
+    }
+  },
+  {
+    "id": "kob",
+    "name": "Kids on Bikes",
+    "tagline": "Aventura juvenil anos 80",
+    "icon": "🚲",
+    "color": "#e67e22",
+    "grad": "linear-gradient(135deg,#2b1a05,#d2691e 60%,#1a0d02)",
+    "rule": "kob",
+    "description": "Cada atributo é um dado (d4 a d20). Role o dado do atributo; no valor máximo ele explode e soma outra rolagem.",
+    "attributes": [
+      "Luta",
+      "Cérebro",
+      "Fuga",
+      "Coragem",
+      "Flerte",
+      "Força"
+    ],
+    "attrDefault": 6,
+    "skills": [
+      [
+        "Bicicleta",
+        6,
+        "Fuga"
+      ],
+      [
+        "Esconder-se",
+        4,
+        "Fuga"
+      ],
+      [
+        "Consertar coisas",
+        6,
+        "Cérebro"
+      ],
+      [
+        "Escalar",
+        6,
+        "Força"
+      ]
+    ],
+    "resources": [
+      [
+        "Adversidade (Fichas)",
+        0,
+        5,
+        "#e0b13b"
+      ],
+      [
+        "Estresse",
+        0,
+        5,
+        "#d9534f"
+      ]
+    ],
+    "info": [
+      "Arquétipo",
+      "Idade",
+      "Ponto forte",
+      "Ponto fraco",
+      "Motivação"
+    ],
+    "labels": {
+      "abilities": "Traços e Poderes",
+      "items": "Itens",
+      "skills": "Perícias",
+      "attributes": "Atributos (valor = lados do dado)"
+    },
+    "ruleset": "Kids on Bikes (edição não especificada)",
+    "creation": {
+      "kind": "unsupported",
+      "version": "Edição não especificada",
+      "note": "Não aplico progressão ou fórmulas sem a edição de Kids on Bikes configurada."
+    }
+  }
 ]
