@@ -1,5 +1,5 @@
 'use strict';
-/* ===== Mesa Infinita — SPA ===== */
+/* ===== Falha Crítica — SPA ===== */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S = { me: null, systems: [], sys: {}, live: null };
@@ -39,7 +39,7 @@ function pickImage(max) { return new Promise(res => { const i = document.createE
 function renderNav() {
   const p = location.hash || '#/';
   const l = (h, t) => `<a class="nl ${p === h || (h !== '#/' && p.startsWith(h)) ? 'on' : ''}" href="${h}">${t}</a>`;
-  $('#nav').innerHTML = `<a class="brand" href="#/">🎲 Mesa Infinita</a>` + l('#/', 'Início') + l('#/systems', 'Sistemas') +
+  $('#nav').innerHTML = `<a class="brand" href="#/">🜏 Falha Crítica</a>` + l('#/', 'Início') +
     (S.me ? l('#/characters', 'Personagens') + l('#/campaigns', 'Campanhas') : '') + `<span class="sp"></span>` +
     `<button class="btn sm" id="dice-open">🎲 Dados</button><button class="btn sm ic" id="theme-t" title="Alternar tema">${document.documentElement.dataset.theme === 'dark' ? '🌙' : '☀️'}</button>` +
     (S.me ? `<a class="nl" href="#/settings">⚙️ ${esc(S.me.name)}</a>` : `<a class="btn pri sm" href="#/auth">Entrar</a>`);
@@ -73,10 +73,10 @@ route(/^\/?$/, async app => {
     mine = `<div class="grid g2 sec"><div class="card"><h3>Seus personagens recentes</h3>${chars.slice(0, 4).map(c => `<a href="#/sheet/${c.id}" class="row" style="padding:6px 0">${avatarHTML(c.data, c.system)}<div><b>${esc(c.name)}</b><div class="muted small">${esc(S.sys[c.system]?.name)}</div></div></a>`).join('') || '<p class="muted">Nenhum ainda.</p>'}<a class="btn sm" href="#/characters">Ver todos</a></div>
     <div class="card"><h3>Suas campanhas</h3>${camps.slice(0, 4).map(c => `<a href="#/campaign/${c.id}" style="display:block;padding:6px 0"><b>${esc(c.name)}</b> <span class="tag">${c.is_master ? 'Mestre' : c.my_status}</span><div class="muted small">${esc(S.sys[c.system]?.name)}</div></a>`).join('') || '<p class="muted">Nenhuma ainda.</p>'}<div class="row"><a class="btn sm" href="#/campaigns">Ver todas</a><a class="btn sm pri" href="#/campaign/new">Criar campanha</a></div></div></div>`;
   }
-  app.innerHTML = `<div class="hero"><h1>Sua mesa de RPG, onde estiver.</h1><p style="max-width:560px;opacity:.9">Crie fichas livres e personalizáveis, role dados com animação, monte campanhas, convide amigos por link e acompanhe tudo em tempo real — em cinco sistemas, numa única plataforma.</p>
+  app.innerHTML = `<div class="hero"><h1>Sua mesa de RPG, onde estiver.</h1><p style="max-width:560px;opacity:.9">Fichas com cálculos automáticos, dados animados e campanhas em tempo real, em cinco sistemas.</p>
   <div class="row">${S.me ? '<a class="btn pri" href="#/characters">Meus personagens</a><a class="btn" href="#/campaign/new" style="color:#fff">Criar campanha</a>' : '<a class="btn pri" href="#/auth">Criar conta grátis</a><a class="btn" href="#/systems" style="color:#fff">Explorar sistemas</a>'}</div></div>
   <h2>Escolha seu sistema</h2><div class="grid g2">${S.systems.map(sysCardHTML).join('')}</div>${mine}
-  <div class="grid g3 sec">${[['📜','Fichas livres','Adicione, remova e renomeie atributos, perícias, recursos e campos.'],['🎲','Dados animados','d4 a d100, expressões como 2d20+5 e rolagem direto da ficha.'],['🛡️','Painel do Mestre','Fichas, vida e rolagens dos jogadores ao vivo.'],['💾','Salvamento automático','Tudo na nuvem, em qualquer dispositivo.']].map(f => `<div class="card"><div style="font-size:2rem">${f[0]}</div><h3>${f[1]}</h3><p class="muted">${f[2]}</p></div>`).join('')}</div>`;
+`;
 }, false);
 
 /* ===== Auth ===== */
@@ -102,23 +102,24 @@ route(/^\/system\/(\w+)$/, async (app, id) => {
   app.style.setProperty('--sys', s.color);
   app.innerHTML = `<div class="sys-hero" style="background:${s.grad}"><div style="font-size:3rem">${s.icon}</div><h1>${esc(s.name)}</h1><p style="max-width:640px">${esc(s.description)}</p>
   <div class="row"><button class="btn pri" id="nc">Criar personagem</button><a class="btn" style="color:#fff" href="#/characters?system=${id}">Meus personagens (${n}/${MAXC})</a><a class="btn" style="color:#fff" href="#/campaign/new?system=${id}">Criar campanha</a></div></div>
-  <div class="grid g2"><div class="card"><h3>${esc(s.labels.attributes)}</h3>${s.attributes.map(a => `<span class="tag">${esc(a)}</span> `).join('')}</div>
-  <div class="card"><h3>Recursos</h3>${s.resources.map(r => `<span class="tag" style="border-color:${r[3]}">${esc(r[0])}</span> `).join('')}</div>
-  <div class="card"><h3>${esc(s.labels.skills)} do modelo</h3>${s.skills.map(a => `<span class="tag">${esc(a[0])}</span> `).join('')}</div>
-  <div class="card"><h3>Campos de informação</h3>${s.info.map(a => `<span class="tag">${esc(a)}</span> `).join('')}<p class="muted small">Tudo isso é só um ponto de partida: na ficha você edita, remove e cria o que quiser.</p></div></div>`;
+  <div class="card"><h3>Regras no assistente de criação</h3><p><span class="tag ${s.creation && s.creation.kind !== 'unsupported' ? 'ok' : 'warn'}">${s.creation && s.creation.kind !== 'unsupported' ? 'Cálculos automáticos' : 'Ficha manual'}</span> <span class="tag">${esc(s.creation ? s.creation.version : '')}</span></p>
+  <p>${esc(s.creation ? s.creation.note : '')}</p>
+  <p class="muted small">${s.attributes.map(a => esc(a)).join(' · ')}</p></div>`;
   $('#nc').onclick = guard(async () => { if (!S.me) { location.hash = '#/auth'; return; } await createChar(id); });
 }, false);
 
 /* ===== Characters ===== */
 const avatarHTML = (d, sys) => d.image ? `<img class="avatar" src="${d.image}" style="border-color:${S.sys[sys]?.color}">` : `<div class="avatar" style="border-color:${S.sys[sys]?.color}">${S.sys[sys]?.icon || '👤'}</div>`;
 function newSheet(s) {
-  return { name: 'Novo personagem', image: '', description: '', info: s.info.map(l => ({ label: l, value: '' })),
+  const d = { name: 'Novo personagem', image: '', description: '', info: s.info.map(l => ({ label: l, value: '' })),
     attributes: s.attributes.map(n => ({ name: n, value: s.attrDefault })), skills: s.skills.map(k => ({ name: k[0], value: k[1], attr: k[2] || '' })),
     resources: s.resources.map(r => ({ name: r[0], cur: r[1], max: r[2], color: r[3] })), abilities: [], items: [], notes: '' };
+  if (window.RULES && s.creation && RULES.hasRules(s.creation.kind)) RULES.activate(s.creation, d);
+  return d;
 }
 async function createChar(sysId, name) {
   const d = newSheet(S.sys[sysId]); if (name) d.name = name;
-  const c = await api('POST', 'characters', { system: sysId, name: d.name, data: d }); location.hash = '#/sheet/' + c.id;
+  const c = await api('POST', 'characters', { system: sysId, name: d.name, data: d }); sessionStorage.stab = 'create'; location.hash = '#/sheet/' + c.id;
 }
 route(/^\/characters(?:\?system=(\w+))?$/, async (app, filter) => {
   const chars = await api('GET', 'characters'); let f = filter || '';
@@ -168,71 +169,6 @@ function modLabel(sys, d, kind, i) {
 
 let SH = null; // current sheet editor state
 function stopSheet() { if (SH) { if (SH.dirty) SH.flush(); SH.cleanup && SH.cleanup(); window.removeEventListener('beforeunload', SH.beforeunload); } SH = null; }
-route(/^\/sheet\/(\d+)$/, async (app, id) => {
-  const ch = await api('GET', 'characters/' + id); const sys = S.sys[ch.system];
-  const mine = ch.user_id === S.me.id;
-  const camps = (await api('GET', 'campaigns')).filter(c => c.system === ch.system && (c.is_master || c.my_status === 'active'));
-  const d = ch.data;
-  for (const k of ['info', 'attributes', 'skills', 'resources', 'abilities', 'items']) d[k] = d[k] || [];
-  let dest = sessionStorage.dest && camps.find(c => c.id == sessionStorage.dest) ? sessionStorage.dest : '';
-  const status = document.createElement('div'); status.className = 'sticky-save saved'; status.textContent = '✔ Tudo salvo'; document.body.append(status);
-  SH = { dirty: false, flush: null, cleanup: () => status.remove() };
-  const save = async () => { if (!mine) return; SH.dirty = false; status.className = 'sticky-save saving'; status.textContent = '⏳ Salvando…';
-    try { await api('PUT', 'characters/' + id, { name: d.name, data: d }); status.className = 'sticky-save saved'; status.textContent = '✔ Salvo automaticamente'; } catch (e) { status.className = 'sticky-save'; status.textContent = '⚠ ' + e.message; toast(e.message, true); } };
-  SH.flush = save; const autosave = () => { SH.dirty = true; status.className = 'sticky-save saving'; status.textContent = '… alterações pendentes'; deb(); }; const deb = debounce(save, 600);
-  window.addEventListener('beforeunload', SH.beforeunload = () => { if (SH && SH.dirty) save(); });
-
-  const resHTML = (r, i) => `<div class="resbox" data-res="${i}"><div class="row"><input data-b="resources.${i}.name" value="${esc(r.name)}" style="flex:1;font-weight:600"><input type="color" data-b="resources.${i}.color" value="${r.color || '#d9534f'}"><button class="btn sm dng ic" data-rm="resources.${i}">✕</button></div>
-    <div class="rv" style="margin:8px 0"><button class="btn" data-rdelta="${i}" data-dv="-5">−5</button><button class="btn" data-rdelta="${i}" data-dv="-1">−</button><input type="number" data-b="resources.${i}.cur" data-n="1" value="${r.cur}"><span>/</span><input type="number" data-b="resources.${i}.max" data-n="1" value="${r.max}"><button class="btn" data-rdelta="${i}" data-dv="1">＋</button><button class="btn" data-rdelta="${i}" data-dv="5">+5</button></div>
-    <div class="bar"><i data-bar="${i}" style="width:${pct(r)}%;background:${r.color}"></i></div></div>`;
-  const pct = r => r.max > 0 ? Math.max(0, Math.min(100, r.cur / r.max * 100)) : 0;
-  const rollBtn = (kind, i) => `<button class="btn sm pri" data-roll="${kind}.${i}" title="Rolar"><span data-ml="${kind}.${i}">${esc(modLabel(ch.system, d, kind, i))}</span> 🎲</button>`;
-  const draw = () => {
-    app.style.setProperty('--sys', sys.color);
-    app.innerHTML = `<div class="sys-hero" style="background:${sys.grad};padding:18px"><div class="row">
-      ${d.image ? `<img class="avatar lg" id="img" src="${d.image}">` : `<div class="avatar lg" id="img">${sys.icon}</div>`}
-      <div style="flex:1;min-width:220px"><span class="tag">${sys.icon} ${esc(sys.name)}</span>${mine ? '' : '<span class="tag warn">somente leitura</span>'}
-      <input data-b="name" value="${esc(d.name)}" style="font:700 1.6rem Cinzel,serif;background:transparent;border:0;border-bottom:1px solid #fff5;color:#fff;margin-top:6px" placeholder="Nome"></div>
-      <div class="col"><label style="color:#fffc">Rolar em</label><select id="dest"><option value="">Rolagem pessoal</option>${camps.map(c => `<option value="${c.id}" ${c.id == dest ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
-      ${mine && d.image ? '<button class="btn sm" id="rmimg">Remover imagem</button>' : ''}</div></div></div>
-    <div class="card"><label>Descrição / história</label><textarea data-b="description" placeholder="Aparência, personalidade, história…">${esc(d.description)}</textarea>
-      <div class="sec"><div class="hd"><h3>Informações</h3><button class="btn sm" data-add="info">＋ Campo</button></div>
-      <div class="grid g3">${d.info.map((f, i) => `<div><div class="row" style="flex-wrap:nowrap"><input data-b="info.${i}.label" value="${esc(f.label)}" style="font-size:.8rem;color:var(--muted);padding:2px 6px"><button class="btn sm ic dng" data-rm="info.${i}">✕</button></div><input data-b="info.${i}.value" value="${esc(f.value)}"></div>`).join('')}</div></div></div>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:16px">
-    <div class="card"><div class="sec" style="margin:0"><div class="hd"><h3>Recursos</h3><button class="btn sm" data-add="resources">＋ Recurso</button></div><div id="resl">${d.resources.map(resHTML).join('') || '<p class="muted small">Sem recursos. Crie o seu!</p>'}</div></div></div>
-    <div class="card"><div class="sec" style="margin:0"><div class="hd"><h3>${esc(sys.labels.attributes)}</h3><button class="btn sm" data-add="attributes">＋ Atributo</button></div>
-      <div class="attrgrid">${d.attributes.map((a, i) => `<div class="attrbox"><button class="btn sm ic dng x" data-rm="attributes.${i}" style="border:0;background:none">✕</button><input class="nm" data-b="attributes.${i}.name" value="${esc(a.name)}"><input class="val" type="number" data-b="attributes.${i}.value" data-n="1" value="${a.value}">${rollBtn('attributes', i)}</div>`).join('')}</div></div></div></div>
-    <div class="card sec"><div class="hd"><h3>${esc(sys.labels.skills)}</h3><button class="btn sm" data-add="skills">＋ Perícia</button></div>
-      ${d.skills.map((k, i) => `<div class="li skill"><input data-b="skills.${i}.name" value="${esc(k.name)}"><input type="number" data-b="skills.${i}.value" data-n="1" value="${k.value}"><select data-b="skills.${i}.attr"><option value="">— atributo —</option>${d.attributes.map(a => `<option ${a.name === k.attr ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select>${rollBtn('skills', i)}<span></span><button class="btn sm ic dng" data-rm="skills.${i}">✕</button></div>`).join('')}</div>
-    <div class="grid g2 sec" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
-    <div class="card"><div class="hd sec" style="margin:0 0 10px;display:flex"><h3 style="flex:1;margin:0;color:var(--sys)">${esc(sys.labels.abilities)}</h3><button class="btn sm" data-add="abilities">＋ Adicionar</button></div>
-      ${d.abilities.map((a, i) => `<div class="resbox"><div class="row" style="flex-wrap:nowrap"><input data-b="abilities.${i}.name" value="${esc(a.name)}" style="font-weight:600" placeholder="Nome"><input data-b="abilities.${i}.kind" value="${esc(a.kind || '')}" placeholder="Tipo (magia, poder…)" style="width:150px"><input data-b="abilities.${i}.cost" value="${esc(a.cost || '')}" placeholder="Custo" style="width:80px"><button class="btn sm ic dng" data-rm="abilities.${i}">✕</button></div><textarea data-b="abilities.${i}.desc" placeholder="Descrição / efeito" style="margin-top:6px">${esc(a.desc || '')}</textarea>
-      <button class="btn sm" data-rollx="${i}">🎲 Rolar dano/efeito</button></div>`).join('') || '<p class="muted small">Nada ainda.</p>'}</div>
-    <div class="card"><div class="hd sec" style="margin:0 0 10px;display:flex"><h3 style="flex:1;margin:0;color:var(--sys)">${esc(sys.labels.items)}</h3><button class="btn sm" data-add="items">＋ Item</button></div>
-      ${d.items.map((a, i) => `<div class="li" style="grid-template-columns:1.3fr 60px 1.5fr auto"><input data-b="items.${i}.name" value="${esc(a.name)}" placeholder="Item"><input type="number" data-b="items.${i}.qty" data-n="1" value="${a.qty ?? 1}"><input data-b="items.${i}.desc" value="${esc(a.desc || '')}" placeholder="Notas"><button class="btn sm ic dng" data-rm="items.${i}">✕</button></div>`).join('') || '<p class="muted small">Vazio.</p>'}</div></div>
-    <div class="card sec"><h3 style="color:var(--sys)">Anotações</h3><textarea data-b="notes" style="min-height:140px">${esc(d.notes)}</textarea></div>`;
-    if (!mine) app.querySelectorAll('input,select,textarea,button:not([data-roll])').forEach(e => { if (e.id !== 'dest') e.disabled = true; });
-  };
-  const getRef = path => { const p = path.split('.'); let o = d; for (let i = 0; i < p.length - 1; i++) o = o[p[i]]; return [o, p[p.length - 1]]; };
-  const refreshDerived = () => app.querySelectorAll('[data-ml]').forEach(e => { const [k, i] = e.dataset.ml.split('.'); if (d[k][i]) e.textContent = modLabel(ch.system, d, k, i); });
-  draw();
-  app.oninput = e => { const t = e.target; if (!mine || !t.dataset.b) return; const [o, k] = getRef(t.dataset.b); o[k] = t.dataset.n ? Number(t.value) : t.value;
-    if (t.dataset.b.startsWith('resources.')) { const i = t.dataset.b.split('.')[1]; const bar = app.querySelector(`[data-bar="${i}"]`); bar.style.width = pct(d.resources[i]) + '%'; bar.style.background = d.resources[i].color; }
-    refreshDerived(); autosave(); };
-  app.onchange = e => { if (e.target.tagName === 'SELECT' && e.target.dataset.b) { app.oninput(e); } if (e.target.id === 'dest') { dest = e.target.value; sessionStorage.dest = dest; } };
-  app.onclick = guard(async e => {
-    const t = e.target.closest('button,img,.avatar'); if (!t) return;
-    if (t.id === 'img' && mine) { d.image = await pickImage(320); draw(); autosave(); return; }
-    if (t.id === 'rmimg') { d.image = ''; draw(); autosave(); return; }
-    if (t.dataset.add) { const k = t.dataset.add; const tpl = { info: { label: 'Novo campo', value: '' }, attributes: { name: 'Novo atributo', value: sys.attrDefault }, skills: { name: 'Nova perícia', value: 0, attr: '' }, resources: { name: 'Novo recurso', cur: 10, max: 10, color: '#3fb27f' }, abilities: { name: '', kind: '', cost: '', desc: '' }, items: { name: '', qty: 1, desc: '' } }[k]; d[k].push({ ...tpl }); draw(); autosave(); return; }
-    if (t.dataset.rm) { const [o, k] = getRef(t.dataset.rm); o.splice(Number(k), 1); draw(); autosave(); return; }
-    if (t.dataset.rdelta) { const r = d.resources[t.dataset.rdelta]; r.cur = Number(r.cur) + Number(t.dataset.dv); if (r.max > 0 && r.cur > r.max && t.dataset.dv > 0) r.cur = r.max; r.cur = Math.max(r.cur, -999);
-      const box = t.closest('.resbox'); box.querySelector('[data-b$=".cur"]').value = r.cur; const bar = box.querySelector('[data-bar]'); bar.style.width = pct(r) + '%'; autosave(); return; }
-    if (t.dataset.roll) { const [k, i] = t.dataset.roll.split('.'); const req = sheetRoll(ch.system, d, k, i); await doRoll({ ...req, character_id: ch.id, campaign_id: dest || null, label: `${req.label}` }); return; }
-    if (t.dataset.rollx) { const a = d.abilities[t.dataset.rollx]; const ex = prompt('Expressão de dados (ex.: 2d6+3):', '1d20'); if (!ex) return; const p = parseExpr(ex); await doRoll({ ...p, label: a.name || 'Efeito', character_id: ch.id, campaign_id: dest || null }); }
-  });
-}, true);
-
 /* ===== Dice ===== */
 function parseExpr(s) {
   s = s.replace(/\s+/g, '').toLowerCase(); if (!s) throw new Error('Digite uma expressão, ex.: 2d20+5');
