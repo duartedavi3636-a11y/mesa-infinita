@@ -3,7 +3,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S = { me: null, systems: [], sys: {}, live: null };
-const DICE = [4, 6, 8, 10, 12, 20, 100];
+const DICE = [2, 4, 6, 8, 10, 12, 20, 100];
 const MAXC = 20;
 
 async function api(method, url, body) {
@@ -35,15 +35,16 @@ function imgToData(file, max) { return new Promise((res, rej) => { const fr = ne
   c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .8)); }; im.onerror = rej; im.src = fr.result; }; fr.onerror = rej; fr.readAsDataURL(file); }); }
 function pickImage(max) { return new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { if (i.files[0]) res(await imgToData(i.files[0], max)); }; i.click(); }); }
 
+/* ===== Tema por sistema ===== */
+function setSys(id) { if (id) document.documentElement.dataset.sys = id; else delete document.documentElement.dataset.sys; }
 /* ===== Nav ===== */
 function renderNav() {
   const p = location.hash || '#/';
-  const l = (h, t) => `<a class="nl ${p === h || (h !== '#/' && p.startsWith(h)) ? 'on' : ''}" href="${h}">${t}</a>`;
-  $('#nav').innerHTML = `<a class="brand" href="#/">🜏 Falha Crítica</a>` + l('#/', 'Início') +
-    (S.me ? l('#/characters', 'Personagens') + l('#/campaigns', 'Campanhas') : '') + `<span class="sp"></span>` +
-    `<button class="btn sm" id="dice-open">🎲 Dados</button><button class="btn sm ic" id="theme-t" title="Alternar tema">${document.documentElement.dataset.theme === 'dark' ? '🌙' : '☀️'}</button>` +
-    (S.me ? `<a class="nl" href="#/settings">⚙️ ${esc(S.me.name)}</a>` : `<a class="btn pri sm" href="#/auth">Entrar</a>`);
-  $('#dice-open').onclick = () => openDiceTray();
+  const l = (h, t, also) => `<a class="nl ${p === h || (h !== '#/' && p.startsWith(h)) || (also && also.some(x => p.startsWith(x))) ? 'on' : ''}" href="${h}">${t}</a>`;
+  $('#nav').innerHTML = `<a class="brand" href="#/"><span class="logo">🜏</span> Falha Crítica</a><nav class="navl">` + l('#/', 'Início') +
+    (S.me ? l('#/characters', 'Meus personagens', ['#/sheet']) : '') + l('#/roll', 'Rolagem livre') + l('#/library', 'Biblioteca') + (S.me ? l('#/campaigns', 'Campanhas', ['#/campaign', '#/join']) : '') + `</nav><span class="sp"></span>` +
+    `<button class="btn sm ic" id="theme-t" title="Alternar tema claro/escuro">${document.documentElement.dataset.theme === 'dark' ? '🌙' : '☀️'}</button>` +
+    (S.me ? `<a class="nl" href="#/settings" title="Configurações e permissões">⚙️ <span class="hide-s">${esc(S.me.name)}</span></a>` : `<a class="btn pri sm" href="#/auth">Entrar</a>`);
   $('#theme-t').onclick = guard(async () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; if (S.me) { S.me = await api('PUT', 'me', { settings: { theme: t } }); } localStorage.theme = t; applyTheme(); renderNav(); });
 }
 
@@ -51,7 +52,7 @@ function renderNav() {
 const routes = [];
 const route = (re, fn, auth = true) => routes.push({ re, fn, auth });
 async function router() {
-  closeModals(); if (S.live) { S.live.close(); S.live = null; } stopSheet();
+  closeModals(); if (S.live) { S.live.close(); S.live = null; } stopSheet(); setSys(null);
   renderNav();
   const h = (location.hash || '#/').slice(1); const app = $('#app');
   for (const r of routes) { const m = h.match(r.re); if (m) {
@@ -97,7 +98,7 @@ route(/^\/auth$/, app => {
 /* ===== Systems ===== */
 route(/^\/systems$/, app => { app.innerHTML = `<h1>Biblioteca de sistemas</h1><p class="muted">Escolha livremente o sistema de cada personagem e campanha.</p><div class="grid g2">${S.systems.map(sysCardHTML).join('')}</div>`; }, false);
 route(/^\/system\/(\w+)$/, async (app, id) => {
-  const s = S.sys[id]; if (!s) throw new Error('Sistema não encontrado');
+  const s = S.sys[id]; if (!s) throw new Error('Sistema não encontrado'); setSys(id);
   const n = S.me ? (await api('GET', 'characters?system=' + id)).length : 0;
   app.style.setProperty('--sys', s.color);
   app.innerHTML = `<div class="sys-hero" style="background:${s.grad}"><div style="font-size:3rem">${s.icon}</div><h1>${esc(s.name)}</h1><p style="max-width:640px">${esc(s.description)}</p>
@@ -124,7 +125,7 @@ async function createChar(sysId, name) {
 route(/^\/characters(?:\?system=(\w+))?$/, async (app, filter) => {
   const chars = await api('GET', 'characters'); let f = filter || '';
   const draw = () => {
-    const list = chars.filter(c => !f || c.system === f);
+    setSys(f || null); const list = chars.filter(c => !f || c.system === f);
     app.innerHTML = `<div class="row"><h1 style="flex:1">Meus personagens</h1><button class="btn pri" id="new">＋ Novo personagem</button></div>
     <div class="tabs"><button class="${f ? '' : 'on'}" data-f="">Todos (${chars.length})</button>${S.systems.map(s => `<button class="${f === s.id ? 'on' : ''}" data-f="${s.id}">${s.icon} ${esc(s.name)} (${chars.filter(c => c.system === s.id).length}/${MAXC})</button>`).join('')}</div>
     <div class="grid g2">${list.map(c => `<div class="card" style="--sys:${S.sys[c.system].color}"><div class="row">${avatarHTML(c.data, c.system)}<div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="muted small">${S.sys[c.system].icon} ${esc(S.sys[c.system].name)}</div><div class="muted small">${esc(c.data.info?.slice(0, 2).map(i => i.value).filter(Boolean).join(' · '))}</div></div></div>
@@ -170,73 +171,11 @@ function modLabel(sys, d, kind, i) {
 let SH = null; // current sheet editor state
 function stopSheet() { if (SH) { if (SH.dirty) SH.flush(); SH.cleanup && SH.cleanup(); window.removeEventListener('beforeunload', SH.beforeunload); } SH = null; }
 /* ===== Dice ===== */
-function parseExpr(s) {
-  s = s.replace(/\s+/g, '').toLowerCase(); if (!s) throw new Error('Digite uma expressão, ex.: 2d20+5');
-  if (!/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(s)) throw new Error('Expressão inválida. Use algo como 2d20+5 ou 3d6+2.');
-  const groups = {}; let mod = 0;
-  for (const m of s.matchAll(/([+-]?)(?:(\d*)d(\d+)|(\d+))/g)) {
-    const sign = m[1] === '-' ? -1 : 1;
-    if (m[3]) { const f = Number(m[3]), n = Number(m[2] || 1); if (!DICE.includes(f)) throw new Error('Dado d' + f + ' não existe aqui (use d4, d6, d8, d10, d12, d20, d100).'); if (sign < 0) throw new Error('Dados negativos não são suportados.'); groups[f] = (groups[f] || 0) + n; }
-    else mod += sign * Number(m[4]);
-  }
-  return { dice: Object.entries(groups).map(([f, n]) => ({ n, faces: Number(f) })), modifier: mod };
-}
-const DCOL = { 4: '#3b8de0', 6: '#3fb27f', 8: '#e0b13b', 10: '#e67e22', 12: '#8e5bd6', 20: '#c0392b', 100: '#17a2b8' };
-async function doRoll(req) {
-  const res = await api('POST', 'rolls', req);
-  await animateRoll(res); return res;
-}
-function animateRoll(r) {
-  const skip = S.me?.settings?.reduce_motion || S.me?.settings?.dice_animation === false;
-  return new Promise(resolve => {
-    const ov = document.createElement('div'); ov.className = 'overlay';
-    const all = []; r.dice.forEach(g => g.values.forEach(v => all.push({ f: g.faces, v })));
-    ov.innerHTML = `<div style="opacity:.8">${esc(r.character_name)} — ${esc(r.label)}</div><div class="dice-stage">${all.slice(0, 40).map((d, i) => `<div class="die f${d.f} rolling" style="--dc:${DCOL[d.f]};animation-delay:${i * 40}ms"><i></i><b>?</b><small>d${d.f}</small></div>`).join('')}</div><div id="res" style="text-align:center;min-height:130px"></div><button class="btn" id="ok" style="display:none">Fechar</button>`;
-    document.body.append(ov); const close = () => { ov.remove(); resolve(); }; ov.onclick = e => { if (e.target.id === 'ok' || e.target === ov) close(); };
-    const dies = [...ov.querySelectorAll('.die')];
-    const finish = () => { clearInterval(iv); dies.forEach((el, i) => { const d = all[i]; el.classList.remove('rolling'); el.classList.add('done'); el.querySelector('b').textContent = d.v;
-      if (d.f === 20 && d.v === 20) el.classList.add('crit'); if (d.f === 20 && d.v === 1) el.classList.add('fumble'); });
-      const dt = r.detail || {}; let extra = dt.level ? `<div style="font-size:1.4rem">${esc(dt.level)} <span class="muted">(alvo ${dt.target})</span></div>` : dt.note ? `<div style="font-size:1.2rem">${esc(dt.note)}</div>` : '';
-      if (dt.kept !== undefined) extra = `<div>${esc(dt.mode)} → ${dt.kept} ${dt.note ? '· ' + esc(dt.note) : ''}</div>`;
-      if (dt.exploded) extra = '<div>💥 Explodiu!</div>';
-      $('#res', ov).innerHTML = `<div class="result-total">${r.total}</div><div class="muted">${r.dice.map(g => g.values.length + 'd' + g.faces + '[' + g.values.join(',') + ']').join(' + ')}${r.modifier ? ' ' + signed(r.modifier) : ''}</div>${extra}`;
-      $('#ok', ov).style.display = ''; setTimeout(() => { if (document.body.contains(ov) && !ov.dataset.keep) close(); }, 4200); };
-    if (skip) { finish(); return; }
-    const iv = setInterval(() => dies.forEach(el => el.querySelector('b').textContent = 1 + Math.floor(Math.random() * Number(el.querySelector('small').textContent.slice(1)))), 70);
-    setTimeout(finish, 1100 + Math.min(all.length, 10) * 40);
-  });
-}
 const rollChips = r => r.dice.map(g => g.values.map(v => `<span class="chip ${v === g.faces ? 'max' : v === 1 ? 'min' : ''}" title="d${g.faces}">${v}</span>`).join('')).join('<span class="muted"> | </span>');
 const rollItemHTML = r => `<div class="rollitem"><div class="row"><b style="flex:1">${esc(r.character_name)} <span class="muted small">(${esc(r.player_name)})</span></b><span class="tot">${r.total}</span></div>
   <div class="small">${esc(r.label)} — ${rollChips(r)} ${r.modifier ? `<span class="muted">${signed(r.modifier)}</span>` : ''}</div>
   ${r.detail?.level ? `<div class="small tag ok">${esc(r.detail.level)} (alvo ${r.detail.target})</div>` : ''}${r.detail?.kept !== undefined ? `<div class="small muted">${esc(r.detail.mode)}</div>` : ''}${r.detail?.note ? `<div class="small tag warn">${esc(r.detail.note)}</div>` : ''}
   <div class="muted small">${fmt(r.created)}</div></div>`;
-
-async function openDiceTray(campId) {
-  const camps = S.me ? (await api('GET', 'campaigns').catch(() => [])).filter(c => c.is_master || c.my_status === 'active') : [];
-  const cnt = {}; const m = modal(`<div class="row"><h3 style="flex:1">🎲 Rolador de dados</h3><button class="btn sm" id="x">✕</button></div>
-  <div class="dice-btns">${DICE.map(d => `<button class="btn" data-d="${d}">d${d}<span class="cnt" style="display:none"></span></button>`).join('')}</div>
-  <div class="grid g3" style="margin-top:10px;grid-template-columns:1fr 1fr"><div><label>Modificador</label><input id="mod" type="number" value="0"></div><div><label>Nome da rolagem</label><input id="lbl" placeholder="Ataque, teste…"></div></div>
-  <div class="row" style="margin-top:8px"><button class="btn sm" id="clr">Limpar dados</button><span class="muted small" id="sel">Nenhum dado selecionado</span></div>
-  <div class="row" style="margin-top:12px"><div style="flex:1"><label>Ou digite uma expressão (2d20+5, 3d6+2…)</label><input id="ex" placeholder="2d20+5"></div></div>
-  ${S.me ? `<div style="margin-top:8px"><label>Rolar em</label><select id="dst"><option value="">Rolagem pessoal</option>${camps.map(c => `<option value="${c.id}" ${c.id == campId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>` : '<p class="muted small">Faça login para registrar rolagens no histórico.</p>'}
-  <div class="row" style="margin-top:12px"><button class="btn pri" id="go">Rolar!</button></div>
-  <div class="sec"><h3>Histórico</h3><div class="feed" id="hist" style="max-height:230px"></div></div>`);
-  const upd = () => { const t = DICE.filter(d => cnt[d]); $('#sel', m).textContent = t.length ? t.map(d => cnt[d] + 'd' + d).join(' + ') : 'Nenhum dado selecionado';
-    m.querySelectorAll('[data-d]').forEach(b => { const c = cnt[b.dataset.d] || 0; const s = b.querySelector('.cnt'); s.style.display = c ? '' : 'none'; s.textContent = c; }); };
-  m.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { cnt[b.dataset.d] = (cnt[b.dataset.d] || 0) + 1; $('#ex', m).value = ''; upd(); });
-  $('#clr', m).onclick = () => { for (const k in cnt) delete cnt[k]; upd(); }; $('#x', m).onclick = () => m.remove();
-  const hist = async () => { if (!S.me) return; const rs = await api('GET', 'rolls'); $('#hist', m).innerHTML = rs.slice(0, 40).map(rollItemHTML).join('') || '<p class="muted">Sem rolagens.</p>'; }; hist();
-  $('#go', m).onclick = guard(async () => {
-    let req; const ex = $('#ex', m).value.trim();
-    if (ex) req = parseExpr(ex); else { const dice = DICE.filter(d => cnt[d]).map(d => ({ n: cnt[d], faces: d })); if (!dice.length) throw new Error('Escolha um dado ou digite uma expressão.'); req = { dice, modifier: 0 }; }
-    req.modifier = (req.modifier || 0) + (Number($('#mod', m).value) || 0); req.label = $('#lbl', m).value || (ex || 'Rolagem');
-    if (!S.me) { // offline roll (no history) for guests
-      const vals = req.dice.map(g => ({ faces: g.faces, values: Array.from({ length: g.n }, () => 1 + Math.floor(Math.random() * g.faces)) }));
-      await animateRoll({ character_name: 'Visitante', label: req.label, dice: vals, modifier: req.modifier, total: vals.flatMap(v => v.values).reduce((a, b) => a + b, 0) + req.modifier, detail: {} }); return; }
-    req.campaign_id = $('#dst', m).value || null; m.style.visibility = 'hidden'; await doRoll(req); m.style.visibility = ''; hist();
-  });
-}
 
 /* ===== Campaigns ===== */
 const inviteURL = code => `${location.origin}/#/join/${code}`;
@@ -268,10 +207,11 @@ function campForm(app, camp, presetSys) {
   <label class="switch"><input type="checkbox" id="pr" ${c.settings.players_see_rolls ? 'checked' : ''}> Jogadores veem as rolagens dos outros</label>
   <label class="switch"><input type="checkbox" id="ps" ${c.settings.players_see_sheets ? 'checked' : ''}> Jogadores veem as fichas dos outros</label>
   <label class="switch"><input type="checkbox" id="pch" ${c.settings.players_chat ? 'checked' : ''}> Jogadores podem usar o chat</label>
+  <div><label>Quem altera PV, sanidade e outros recursos durante a sessão</label><select id="rc"><option value="player" ${c.settings.resource_control !== 'master' ? 'selected' : ''}>Cada jogador, por botões (tudo registrado no histórico)</option><option value="master" ${c.settings.resource_control === 'master' ? 'selected' : ''}>Somente o mestre</option></select></div>
   <div class="row"><button class="btn pri" id="sv">${e ? 'Salvar alterações' : 'Criar campanha'}</button>${e ? '<button class="btn dng" id="del">Excluir campanha</button>' : ''}</div></div>`;
   let cover = c.cover; $('#pc').onclick = async () => { cover = await pickImage(900); $('#cv').style.backgroundImage = `url(${cover})`; };
   $('#rc').onclick = () => { cover = ''; $('#cv').style.backgroundImage = ''; };
-  $('#sv').onclick = guard(async () => { const body = { name: $('#n').value, system: $('#s').value, description: $('#d').value, cover, settings: { join_mode: $('#jm').value, players_see_rolls: $('#pr').checked, players_see_sheets: $('#ps').checked, players_chat: $('#pch').checked } };
+  $('#sv').onclick = guard(async () => { const body = { name: $('#n').value, system: $('#s').value, description: $('#d').value, cover, settings: { join_mode: $('#jm').value, players_see_rolls: $('#pr').checked, players_see_sheets: $('#ps').checked, players_chat: $('#pch').checked, resource_control: $('#rc').value } };
     if (e) { await api('PUT', 'campaigns/' + c.id, body); toast('Campanha salva'); location.hash = '#/campaign/' + c.id + '/master'; }
     else { const r = await api('POST', 'campaigns', body); const m = modal(`<h3>Campanha criada! 🎉</h3><p>Compartilhe este link com seus jogadores:</p><input readonly value="${inviteURL(r.invite)}" onclick="this.select()"><div class="row" style="margin-top:12px"><button class="btn pri" id="cp">Copiar link</button><a class="btn" href="#/campaign/${r.id}/master">Abrir painel do mestre</a></div>`); $('#cp', m).onclick = () => copy(inviteURL(r.invite)); } });
   if (e) $('#del').onclick = guard(async () => { if (await confirmBox('Excluir a campanha e todo o histórico?')) { await api('DELETE', 'campaigns/' + c.id); location.hash = '#/campaigns'; } });
@@ -300,7 +240,7 @@ const resBars = d => (d.resources || []).map(r => `<div class="small"><span clas
 route(/^\/campaign\/(\d+)$/, async (app, id) => {
   let ctx = await loadCtx(id, ev => { if (ev === 'roll') { rollsUp(); const r = ctx.rolls[0]; if (r.user_id !== S.me.id && S.me.settings.notifications !== false) toast(`🎲 ${r.character_name} rolou ${r.label}: ${r.total}`); }
     else if (ev === 'chat') chatUp(); else if (ev === 'log') chatUp(); else if (ev === 'presence' || ev === 'members') { leftUp(); mineUp(); } else if (ev === 'char') leftUp(); });
-  const camp = () => ctx.camp, sys = S.sys[camp().system]; const master = camp().is_master;
+  const camp = () => ctx.camp, sys = S.sys[camp().system]; const master = camp().is_master; setSys(camp().system);
   app.style.setProperty('--sys', sys.color);
   if (!master && camp().my_member?.status === 'pending') { app.innerHTML = `<div class="card auth"><h2>${esc(camp().name)}</h2><p>⏳ Seu pedido foi enviado. Aguarde o mestre aprovar sua entrada.</p><a class="btn" href="#/campaigns">Voltar</a></div>`; return; }
   const myMember = () => camp().members.find(m => m.user_id === S.me.id);
@@ -346,7 +286,7 @@ route(/^\/campaign\/(\d+)\/master$/, async (app, id) => {
   const ctx = await loadCtx(id, ev => { if (ev === 'roll') { const r = ctx.rolls[0]; if (r.user_id !== S.me.id) toast(`🎲 ${r.player_name} (${r.character_name}) — ${r.label}: ${r.total}`); }
     if (ev !== 'chat') draw(); });
   if (!ctx.camp.is_master) throw new Error('Apenas o mestre acessa este painel.');
-  const sys = S.sys[ctx.camp.system]; app.style.setProperty('--sys', sys.color);
+  const sys = S.sys[ctx.camp.system]; app.style.setProperty('--sys', sys.color); setSys(ctx.camp.system);
   function draw() {
     const camp = ctx.camp; const tabs = [['players', '👥 Jogadores'], ['sheets', '📜 Fichas'], ['rolls', '🎲 Rolagens'], ['log', '🕮 Histórico'], ['cfg', '⚙️ Campanha']];
     const pend = camp.members.filter(m => m.status === 'pending').length;
