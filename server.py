@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mesa Infinita - plataforma de RPG de mesa. Python puro (stdlib): HTTP + SQLite + SSE."""
+"""Falha Crítica - plataforma de RPG de mesa. Python puro (stdlib): HTTP + SQLite + SSE."""
 import json, os, re, sqlite3, secrets, hashlib, hmac, random, time, threading, queue, mimetypes, sys
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
@@ -478,5 +478,5 @@ def main():
     init_db()
     port = int(os.environ.get("PORT", 8000)); host = os.environ.get("HOST", "0.0.0.0")
     srv = ThreadingHTTPServer((host, port), H); srv.daemon_threads = True
-    print(f"Mesa Infinita rodando em http://localhost:{port}"); srv.serve_forever()
+    print(f"Falha Crítica rodando em http://localhost:{port}"); srv.serve_forever()
 if __name__ == "__main__": main()
