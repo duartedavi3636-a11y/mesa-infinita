@@ -64,7 +64,7 @@ async function router() {
 }
 window.addEventListener('hashchange', router);
 
-const sysCardHTML = s => `<a class="sys-card" href="#/system/${s.id}" style="background:${s.grad};--sc:${s.color}"><span class="em">${s.icon}</span><h3>${esc(s.name)}</h3><p>${esc(s.tagline)}</p></a>`;
+const sysCardHTML = s => `<a class="sys-card" href="#/system/${s.id}" style="--sc:${s.color}"><span class="sys-card-icon" aria-hidden="true">${s.icon}</span><span class="sys-card-label">SISTEMA DE RPG</span><h3>${esc(s.name)}</h3><p>${esc(s.tagline)}</p><span class="sys-card-link">Explorar sistema <span aria-hidden="true">↗</span></span></a>`;
 
 /* ===== Home ===== */
 route(/^\/?$/, async app => {
@@ -74,9 +74,10 @@ route(/^\/?$/, async app => {
     mine = `<div class="grid g2 sec"><div class="card"><h3>Seus personagens recentes</h3>${chars.slice(0, 4).map(c => `<a href="#/sheet/${c.id}" class="row" style="padding:6px 0">${avatarHTML(c.data, c.system)}<div><b>${esc(c.name)}</b><div class="muted small">${esc(S.sys[c.system]?.name)}</div></div></a>`).join('') || '<p class="muted">Nenhum ainda.</p>'}<a class="btn sm" href="#/characters">Ver todos</a></div>
     <div class="card"><h3>Suas campanhas</h3>${camps.slice(0, 4).map(c => `<a href="#/campaign/${c.id}" style="display:block;padding:6px 0"><b>${esc(c.name)}</b> <span class="tag">${c.is_master ? 'Mestre' : c.my_status}</span><div class="muted small">${esc(S.sys[c.system]?.name)}</div></a>`).join('') || '<p class="muted">Nenhuma ainda.</p>'}<div class="row"><a class="btn sm" href="#/campaigns">Ver todas</a><a class="btn sm pri" href="#/campaign/new">Criar campanha</a></div></div></div>`;
   }
-  app.innerHTML = `<div class="hero"><h1>Sua mesa de RPG, onde estiver.</h1><p style="max-width:560px;opacity:.9">Fichas com cálculos automáticos, dados animados e campanhas em tempo real, em cinco sistemas.</p>
-  <div class="row">${S.me ? '<a class="btn pri" href="#/characters">Meus personagens</a><a class="btn" href="#/campaign/new" style="color:#fff">Criar campanha</a>' : '<a class="btn pri" href="#/auth">Criar conta grátis</a><a class="btn" href="#/systems" style="color:#fff">Explorar sistemas</a>'}</div></div>
-  <h2>Escolha seu sistema</h2><div class="grid g2">${S.systems.map(sysCardHTML).join('')}</div>${mine}
+  app.innerHTML = `<section class="hero fc-hero"><div class="fc-hero-copy"><span class="fc-eyebrow"><span class="fc-spark">✦</span> SUA PRÓXIMA AVENTURA COMEÇA AQUI</span><h1>Histórias épicas.<br><em>Sua mesa, seu mundo.</em></h1><p>Reúna seu grupo, crie personagens e deixe os dados decidirem o destino da sua história.</p>
+  <div class="row fc-hero-actions">${S.me ? '<a class="btn pri" href="#/characters">Meus personagens <span aria-hidden="true">→</span></a><a class="btn fc-hero-secondary" href="#/campaign/new">Criar campanha</a>' : '<a class="btn pri" href="#/auth">Começar aventura <span aria-hidden="true">→</span></a><a class="btn fc-hero-secondary" href="#/systems">Explorar sistemas</a>'}</div><div class="fc-hero-note">✦ &nbsp; Fichas, campanhas e rolagens em um só lugar</div></div>
+  <div class="fc-hero-art" aria-hidden="true"><div class="fc-orbit fc-orbit-outer"></div><div class="fc-orbit fc-orbit-inner"></div><span class="fc-star fc-star-one">✦</span><span class="fc-star fc-star-two">✧</span><span class="fc-star fc-star-three">✦</span><svg class="fc-d20" viewBox="0 0 240 260" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M120 8 219 66v119l-99 67-99-67V66L120 8Z" fill="#112b29" stroke="#8fe1c6" stroke-width="2"/><path d="m120 8 48 81 51-23M120 8 72 89 21 66m0 119 51-96m-51 96 99 67m99-67-51-96m51 96-99 67M72 89h96l-48 104-48-104Zm48 104v59" stroke="#a5e9d0" stroke-opacity=".7" stroke-width="1.5"/><text x="120" y="145" fill="#d4f8e8" font-size="33" text-anchor="middle" font-family="Georgia,serif">20</text></svg><div class="fc-art-caption">FAÇA SUA HISTÓRIA ACONTECER</div></div></section>
+  <section class="fc-systems"><div class="fc-section-head"><div><span class="fc-kicker">ESCOLHA SUA AVENTURA</span><h2>Encontre seu sistema</h2><p>Um mundo diferente esperando por você.</p></div><a href="#/systems" class="fc-text-link">Ver todos <span aria-hidden="true">→</span></a></div><div class="grid g2 fc-system-grid">${S.systems.map(sysCardHTML).join('')}</div></section>${mine}
 `;
 }, false);
 
